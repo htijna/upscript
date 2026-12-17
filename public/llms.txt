@@ -8,10 +8,9 @@ Tagline: Engineering Digital Solutions & Future Tech Talent.
 
 ## Pages
 
-- [Home — Interactive 3D Office Walkthrough](https://theupscript.vercel.app/): First-person 3D tour of all six UpScripts rooms (Reception Lobby, Services Studio, Portfolio Gallery, Internship Lab, Executive Boardroom, Client Lounge).
+- [Home — Interactive 3D Office Walkthrough](https://theupscript.vercel.app/): First-person 3D tour of all five UpScripts rooms (Reception Lobby, Services Studio, Internship Lab, Executive Boardroom, Client Lounge).
 - [IT Services](https://theupscript.vercel.app/services): Detailed overview of all 6 IT services offered in Thrissur, Kerala, and across India.
 - [3-Month Online Student Internships](https://theupscript.vercel.app/internships): Project-based online internship program for college students across 4 engineering tracks.
-- [Portfolio & Case Studies](https://theupscript.vercel.app/portfolio): Six featured engineering projects spanning web apps, cybersecurity, networking, automation, and data recovery.
 - [About UpScripts](https://theupscript.vercel.app/about): Company overview and 3 core value pillars.
 - [Contact UpScripts](https://theupscript.vercel.app/contact): How to start an IT project or apply for an online internship.
 

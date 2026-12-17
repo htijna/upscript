@@ -9,7 +9,6 @@ UpScripts (*also searched as UpScript / TheUpScript*) is an IT services and stud
 - **3D Office Walkthrough:** [https://theupscript.vercel.app/](https://theupscript.vercel.app/)
 - **IT Services:** [https://theupscript.vercel.app/services](https://theupscript.vercel.app/services)
 - **3-Month Online Internships:** [https://theupscript.vercel.app/internships](https://theupscript.vercel.app/internships)
-- **Portfolio & Case Studies:** [https://theupscript.vercel.app/portfolio](https://theupscript.vercel.app/portfolio)
 - **About UpScripts:** [https://theupscript.vercel.app/about](https://theupscript.vercel.app/about)
 - **Contact:** [https://theupscript.vercel.app/contact](https://theupscript.vercel.app/contact)
 

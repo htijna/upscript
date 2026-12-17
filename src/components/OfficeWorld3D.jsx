@@ -24,15 +24,11 @@ const TOUR_WAYPOINTS = [
   { z: -16.5, yaw: 0.65, duration: 2.4 },
   { z: -23.0, yaw: -0.65, duration: 2.8 },
   { z: -29.5, yaw: 0.6, duration: 2.6 },
-  { z: -38.0, yaw: 0, duration: 3.0 }, // Enter Portfolio Gallery
-  { z: -41.5, yaw: 0.65, duration: 2.4 },
-  { z: -48.0, yaw: -0.65, duration: 2.8 },
-  { z: -54.5, yaw: 0.6, duration: 2.4 },
-  { z: -66.5, yaw: -0.55, duration: 3.4 }, // Internship Lab
-  { z: -66.5, yaw: 0.55, duration: 2.4 },
-  { z: -85.5, yaw: 0.45, duration: 3.6 }, // Executive Boardroom
-  { z: -85.5, yaw: -0.45, duration: 2.4 },
-  { z: -104.0, yaw: 0, duration: 3.6 }, // Client Consultation Lounge
+  { z: -41.5, yaw: -0.55, duration: 3.2 }, // Internship Lab
+  { z: -41.5, yaw: 0.55, duration: 2.4 },
+  { z: -60.5, yaw: 0.45, duration: 3.4 }, // Executive Boardroom
+  { z: -60.5, yaw: -0.45, duration: 2.4 },
+  { z: -79.0, yaw: 0, duration: 3.4 }, // Client Consultation Lounge
 ];
 
 const isUvInCtaBar = (uv) =>
@@ -41,7 +37,7 @@ const isUvInCtaBar = (uv) =>
 /**
  * Full-Screen 3D First-Person UpScripts Office Walkthrough.
  * Features:
- *  - 18 physical 3D wall photo frames with dynamic Ultra-HD texture upgrade on zoom
+ *  - 14 physical 3D wall photo frames with dynamic Ultra-HD texture upgrade on zoom
  *  - Clickable UV-raycast CTA bar directly on zoomed wall frames
  *  - Smooth Daylight / Evening Gallery lighting interpolation + picture-lamp glow cones
  *  - Auto-Guided Office Tour with instant manual override
@@ -256,7 +252,7 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
     const floorTex = new THREE.CanvasTexture(floorCanvas);
     floorTex.wrapS = THREE.RepeatWrapping;
     floorTex.wrapT = THREE.RepeatWrapping;
-    floorTex.repeat.set(5, 48);
+    floorTex.repeat.set(5, 40);
     floorTex.colorSpace = THREE.SRGBColorSpace;
     floorTex.anisotropy = maxAniso;
     activeTextures.add(floorTex);
@@ -467,17 +463,17 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
     const officeShell = new THREE.Group();
     scene.add(officeShell);
 
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(WALL_X * 2 + 0.4, 150), floorMat);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(WALL_X * 2 + 0.4, 124), floorMat);
     floor.rotation.x = -Math.PI / 2;
-    floor.position.set(0, 0, -56);
+    floor.position.set(0, 0, -43);
     officeShell.add(floor);
 
-    const railL = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 138), ledStripMat);
+    const railL = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 112), ledStripMat);
     railL.rotation.x = -Math.PI / 2;
-    railL.position.set(-1.35, 0.008, -54);
-    const railR = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 138), ledStripMat);
+    railL.position.set(-1.35, 0.008, -42);
+    const railR = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 112), ledStripMat);
     railR.rotation.x = -Math.PI / 2;
-    railR.position.set(1.35, 0.008, -54);
+    railR.position.set(1.35, 0.008, -42);
     officeShell.add(railL, railR);
 
     // ===== BRIGHT SCULPTED COFFERED & HALO-RING CEILING (ZERO BLACK BOXES) =====
@@ -486,10 +482,10 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
     //  3. Continuous seamless daylight sky-spine bordered by twin hairline UpScripts gradient lines
     //  4. Slim longitudinal satin-white linear acoustic fins (no cross-grid or dark boxes)
     //  5. Floating circular LED halo ring pendants centered along each room
-    const CEIL_LEN = 134;
-    const CEIL_Z = -48;
-    const PORTAL_ZS = [4.2, -11.0, -36.0, -60.5, -80.0, -99.5];
-    const HALO_ZS = [7.6, -6.2, -19.5, -29.5, -44.75, -51.25, -66.5, -85.5, -105.5];
+    const CEIL_LEN = 110;
+    const CEIL_Z = -36;
+    const PORTAL_ZS = [4.2, -11.0, -36.0, -55.0, -74.5];
+    const HALO_ZS = [7.6, -6.2, -19.5, -29.5, -41.5, -60.5, -80.0];
 
     const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(8.5, CEIL_LEN), ceilingPlenumMat);
     ceiling.rotation.x = Math.PI / 2;
@@ -634,26 +630,26 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
     haloAccentInst.instanceMatrix.needsUpdate = true;
     officeShell.add(haloOuterInst, haloGlowInst, haloAccentInst);
 
-    const wallLeft = new THREE.Mesh(new THREE.PlaneGeometry(150, 4.9), galleryWallMat);
+    const wallLeft = new THREE.Mesh(new THREE.PlaneGeometry(124, 4.9), galleryWallMat);
     wallLeft.rotation.y = Math.PI / 2;
-    wallLeft.position.set(-WALL_X, 2.45, -56);
+    wallLeft.position.set(-WALL_X, 2.45, -43);
     officeShell.add(wallLeft);
 
-    const wallRight = new THREE.Mesh(new THREE.PlaneGeometry(150, 4.9), galleryWallMat);
+    const wallRight = new THREE.Mesh(new THREE.PlaneGeometry(124, 4.9), galleryWallMat);
     wallRight.rotation.y = -Math.PI / 2;
-    wallRight.position.set(WALL_X, 2.45, -56);
+    wallRight.position.set(WALL_X, 2.45, -43);
     officeShell.add(wallRight);
 
-    const baseboardGeo = new THREE.BoxGeometry(0.08, 0.16, 148);
+    const baseboardGeo = new THREE.BoxGeometry(0.08, 0.16, 122);
     const baseL = new THREE.Mesh(baseboardGeo, darkFrameMat);
-    baseL.position.set(-WALL_X + 0.04, 0.08, -56);
+    baseL.position.set(-WALL_X + 0.04, 0.08, -43);
     const baseR = new THREE.Mesh(baseboardGeo, darkFrameMat);
-    baseR.position.set(WALL_X - 0.04, 0.08, -56);
+    baseR.position.set(WALL_X - 0.04, 0.08, -43);
     officeShell.add(baseL, baseR);
 
     // Instanced recessed circular architectural downlights along both dropped soffits
     const spotZs = [];
-    for (let z = 14.0; z >= -112.0; z -= 4.0) {
+    for (let z = 14.0; z >= -86.0; z -= 4.0) {
       if (Math.abs(z - 4.5) < 0.4) continue;
       spotZs.push(z);
     }
@@ -752,10 +748,9 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
     // Place Lobby overhead sign clearly inside the doors (z = 1.4) so it isn't hidden by headerBar
     addRoomSign(1.4, 'Welcome to UpScripts', 'RECEPTION LOBBY', 'Click Any Wall Frame to Zoom In');
     addRoomSign(-11.0, 'Room 02 • Left & Right Walls', 'SERVICES STUDIO', '6 Core IT Engineering Services');
-    addRoomSign(-36.0, 'Room 03 • Left & Right Walls', 'PORTFOLIO GALLERY', '6 Verified Client Case Studies');
-    addRoomSign(-60.5, 'Room 04 • Left & Right Walls', 'INTERNSHIP LAB', '4 Practical Tracks • 3-Month Online Cohort');
-    addRoomSign(-80.0, 'Room 05 • Left & Right Walls', 'EXECUTIVE BOARDROOM', 'About UpScripts & 3 Value Pillars');
-    addRoomSign(-99.5, 'Room 06 • Left & Right Walls', 'CLIENT LOUNGE', 'Thrissur Contact Desk & Inquiry Form');
+    addRoomSign(-36.0, 'Room 03 • Left & Right Walls', 'INTERNSHIP LAB', '4 Practical Tracks • 3-Month Online Cohort');
+    addRoomSign(-55.0, 'Room 04 • Left & Right Walls', 'EXECUTIVE BOARDROOM', 'About UpScripts & 3 Value Pillars');
+    addRoomSign(-74.5, 'Room 05 • Left & Right Walls', 'CLIENT LOUNGE', 'Thrissur Contact Desk & Inquiry Form');
 
     // ===== REUSABLE ARCHITECTURAL PROP BUILDERS =====
     const createPlant = createOfficePlantFactory({
@@ -1132,7 +1127,7 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
       for (let i = 0; i < moteCount; i++) {
         const mx = (Math.random() - 0.5) * 9.5;
         const baseY = 1.0 + Math.random() * 3.25;
-        const mz = 4 - Math.random() * 116;
+        const mz = 4 - Math.random() * 91;
         motes.push({
           x: mx,
           baseY,
@@ -1161,15 +1156,9 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
       createBench(5.45, 1.9, -Math.PI / 2, 1.9)
     );
 
-    // Room 03: Portfolio Gallery — Sleek Low Museum Viewing Benches
-    scene.add(
-      createBench(0, -44.75, Math.PI / 2, 2.4),
-      createBench(0, -51.25, Math.PI / 2, 2.4)
-    );
-
-    // Room 04: Internship Lab — Rotating Holographic Rings
+    // Room 03: Internship Lab — Rotating Holographic Rings
     const internCenter = new THREE.Group();
-    internCenter.position.set(0, 2.75, -66.5);
+    internCenter.position.set(0, 2.75, -41.5);
     const internRing1 = new THREE.Mesh(
       new THREE.TorusGeometry(1.35, 0.032, 12, 64),
       brandGlossMat
@@ -1183,26 +1172,26 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
     internCenter.add(internRing1, internRing2);
     scene.add(internCenter);
 
-    // Room 05: Executive Boardroom — Table, 6 Chairs, Glass Partition Fins & 3 Pillar Rings
+    // Room 04: Executive Boardroom — Table, 6 Chairs, Glass Partition Fins & 3 Pillar Rings
     const confTable = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.09, 5.0), whiteWallMat);
-    confTable.position.set(0, 0.78, -85.5);
+    confTable.position.set(0, 0.78, -60.5);
     const confTrim = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.035, 5.04), brandGlossMat);
-    confTrim.position.set(0, 0.73, -85.5);
+    confTrim.position.set(0, 0.73, -60.5);
     const confLeg1 = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.72, 0.3), darkFrameMat);
-    confLeg1.position.set(0, 0.36, -83.8);
+    confLeg1.position.set(0, 0.36, -58.8);
     const confLeg2 = confLeg1.clone();
-    confLeg2.position.z = -87.2;
+    confLeg2.position.z = -62.2;
     scene.add(confTable, confTrim, confLeg1, confLeg2);
 
-    [-84.0, -85.5, -87.0].forEach((cz) => {
+    [-59.0, -60.5, -62.0].forEach((cz) => {
       scene.add(createChair(-1.45, cz, Math.PI / 2), createChair(1.45, cz, -Math.PI / 2));
     });
 
     const finGeo = new THREE.BoxGeometry(1.4, 3.8, 0.07);
     const finL = new THREE.Mesh(finGeo, glassMat);
-    finL.position.set(-5.55, 1.9, -81.0);
+    finL.position.set(-5.55, 1.9, -56.0);
     const finR = new THREE.Mesh(finGeo, glassMat);
-    finR.position.set(5.55, 1.9, -81.0);
+    finR.position.set(5.55, 1.9, -56.0);
     scene.add(finL, finR);
 
     const boardroomRings = [0, 1, 2].map((idx) => {
@@ -1210,43 +1199,43 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
         new THREE.TorusGeometry(0.72 + idx * 0.2, 0.025, 12, 56),
         idx === 1 ? whiteWallMat : brandGlossMat
       );
-      r.position.set(0, 2.38, -85.5);
+      r.position.set(0, 2.38, -60.5);
       r.rotation.set(idx * 0.8 + 0.3, idx * 1.1, idx * 0.4);
       scene.add(r);
       return r;
     });
 
-    // Room 06: Client Consultation Lounge — Sofas, Back Wall Crest & Signal Beacon
+    // Room 05: Client Consultation Lounge — Sofas, Back Wall Crest & Signal Beacon
     const backWall = new THREE.Mesh(new THREE.PlaneGeometry(WALL_X * 2 + 0.4, 5.45), galleryWallMat);
-    backWall.position.set(0, 2.725, -115);
+    backWall.position.set(0, 2.725, -90);
     const backFrameOuter = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.2, 0.14), darkFrameMat);
-    backFrameOuter.position.set(0, 2.45, -114.85);
+    backFrameOuter.position.set(0, 2.45, -89.85);
     const backFrameFillet = new THREE.Mesh(new THREE.BoxGeometry(5.36, 2.96, 0.16), brandGlossMat);
-    backFrameFillet.position.set(0, 2.45, -114.82);
+    backFrameFillet.position.set(0, 2.45, -89.82);
     const backFrameMat = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.8, 0.18), crispMatBoardMat);
-    backFrameMat.position.set(0, 2.45, -114.79);
+    backFrameMat.position.set(0, 2.45, -89.79);
     const backLogo = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 2.18), logoMat);
-    backLogo.position.set(0, 2.45, -114.68);
+    backLogo.position.set(0, 2.45, -89.68);
     scene.add(
       backWall,
       backFrameOuter,
       backFrameFillet,
       backFrameMat,
       backLogo,
-      createSofa(-4.2, -109.6, Math.PI / 2.4),
-      createSofa(4.2, -109.6, -Math.PI / 2.4)
+      createSofa(-4.2, -84.6, Math.PI / 2.4),
+      createSofa(4.2, -84.6, -Math.PI / 2.4)
     );
 
     const signalPedestal = new THREE.Mesh(
       new THREE.CylinderGeometry(0.95, 0.8, 0.55, 32),
       whiteWallMat
     );
-    signalPedestal.position.set(0, 0.275, -109.2);
+    signalPedestal.position.set(0, 0.275, -84.2);
     const contactGlobe = new THREE.Mesh(
       new THREE.IcosahedronGeometry(0.58, 2),
       whiteWallMat
     );
-    contactGlobe.position.set(0, 1.38, -109.2);
+    contactGlobe.position.set(0, 1.38, -84.2);
     const contactWireSourceGeo = new THREE.IcosahedronGeometry(0.65, 2);
     const contactWire = new THREE.LineSegments(
       new THREE.EdgesGeometry(contactWireSourceGeo),
@@ -1266,12 +1255,12 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
         })
       );
       pulse.rotation.x = Math.PI / 2;
-      pulse.position.set(0, 0.58, -109.2);
+      pulse.position.set(0, 0.58, -84.2);
       scene.add(pulse);
       return { mesh: pulse, phase: idx * 0.33 };
     });
 
-    // Curated, diverse realistic indoor plants across all 6 rooms (kept clear of walls & frames)
+    // Curated, diverse realistic indoor plants across all 5 rooms (kept clear of walls & frames)
     const plantPlacements = [
       // Room 01: Reception Lobby
       [-4.75, 3.6, 'fiddle', 'terracottaStand', { scale: 1.0, rotY: 0.4, seed: 101 }],
@@ -1279,18 +1268,15 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
       // Room 02: Services Studio
       [-4.9, -10.2, 'monstera', 'fluted', { scale: 1.04, rotY: 1.15, seed: 201 }],
       [4.9, -10.2, 'snake', 'tallSlate', { scale: 1.06, rotY: 0.7, seed: 202 }],
-      // Room 03: Portfolio Gallery
-      [-4.8, -35.2, 'palm', 'bowl', { scale: 1.0, rotY: 0.55, seed: 301 }],
-      [4.9, -35.2, 'rubber', 'terracottaStand', { scale: 1.02, rotY: 2.9, seed: 302 }],
-      // Room 04: Internship Lab
-      [-4.9, -59.5, 'snake', 'bowl', { scale: 0.96, rotY: 1.85, seed: 401 }],
-      [4.9, -59.5, 'monstera', 'tallSlate', { scale: 0.98, rotY: 4.1, seed: 402 }],
-      // Room 05: Executive Boardroom
-      [-4.9, -79.2, 'rubber', 'fluted', { scale: 1.08, rotY: 0.95, seed: 501 }],
-      [4.9, -79.2, 'fiddle', 'bowl', { scale: 0.96, rotY: 3.45, seed: 502 }],
-      // Room 06: Client Lounge
-      [-4.85, -98.8, 'bird', 'tallSlate', { scale: 0.96, rotY: 1.4, seed: 601 }],
-      [4.8, -98.8, 'palm', 'terracottaStand', { scale: 1.04, rotY: 3.85, seed: 602 }],
+      // Room 03: Internship Lab
+      [-4.9, -35.0, 'palm', 'bowl', { scale: 1.0, rotY: 0.55, seed: 301 }],
+      [4.9, -35.0, 'rubber', 'terracottaStand', { scale: 1.02, rotY: 2.9, seed: 302 }],
+      // Room 04: Executive Boardroom
+      [-4.9, -54.2, 'rubber', 'fluted', { scale: 1.08, rotY: 0.95, seed: 501 }],
+      [4.9, -54.2, 'fiddle', 'bowl', { scale: 0.96, rotY: 3.45, seed: 502 }],
+      // Room 05: Client Lounge
+      [-4.85, -73.8, 'bird', 'tallSlate', { scale: 0.96, rotY: 1.4, seed: 601 }],
+      [4.8, -73.8, 'palm', 'terracottaStand', { scale: 1.04, rotY: 3.85, seed: 602 }],
     ];
     const animatedPlants = plantPlacements.map(([px, pz, species, planter, opts]) => {
       const plant = createPlant(px, pz, species, planter, opts);
@@ -1751,7 +1737,7 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
           wasTourActive = true;
           // Start from nearest waypoint ahead so tour feels smart even mid-corridor
           const aheadIdx = TOUR_WAYPOINTS.findIndex((wp) => wp.z <= camera.position.z + 1.5);
-          tourStepIdx = aheadIdx >= 0 && camera.position.z > -98 ? aheadIdx : 0;
+          tourStepIdx = aheadIdx >= 0 && camera.position.z > -73 ? aheadIdx : 0;
           tourStepElapsed = 0;
         }
         const wp = TOUR_WAYPOINTS[tourStepIdx];
@@ -1903,12 +1889,12 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
           lobbyLogoFloater.position.y = 2.28 + Math.sin(t * 1.6) * 0.08;
         }
 
-        if (Math.abs(camZ + 66.5) < 52) {
+        if (Math.abs(camZ + 41.5) < 52) {
           internRing1.rotation.z = t * 0.55;
           internRing2.rotation.z = -t * 0.42;
         }
 
-        if (Math.abs(camZ + 85.5) < 52) {
+        if (Math.abs(camZ + 60.5) < 52) {
           for (let idx = 0; idx < boardroomRings.length; idx++) {
             const r = boardroomRings[idx];
             r.rotation.x += 0.005 * frameScale * (idx % 2 === 0 ? 1 : -1);
@@ -1916,7 +1902,7 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
           }
         }
 
-        if (Math.abs(camZ + 109.2) < 52 || pulseSig > 0) {
+        if (Math.abs(camZ + 84.2) < 52 || pulseSig > 0) {
           const pulseSpd = pulseSig > 0 ? 1.15 : 0.45;
           contactGlobe.rotation.y = t * (pulseSig > 0 ? 0.85 : 0.3);
           contactWire.rotation.y = -t * 0.25;

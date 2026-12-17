@@ -17,7 +17,6 @@ export default defineConfig({
         main: resolve(rootDir, 'index.html'),
         services: resolve(rootDir, 'services/index.html'),
         internships: resolve(rootDir, 'internships/index.html'),
-        portfolio: resolve(rootDir, 'portfolio/index.html'),
         about: resolve(rootDir, 'about/index.html'),
         contact: resolve(rootDir, 'contact/index.html'),
       },

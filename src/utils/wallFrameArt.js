@@ -2,26 +2,24 @@ import * as THREE from 'three';
 import {
   SITE_CONFIG,
   SERVICES,
-  PORTFOLIO_PROJECTS,
   INTERNSHIP_TRACKS,
   INTERNSHIP_STEPS,
   VALUE_PILLARS,
 } from '../data/siteData';
 
 /**
- * Manifest of all 6 rooms and 18 physical 3D photo frames mounted directly
+ * Manifest of all 5 rooms and 14 physical 3D photo frames mounted directly
  * on the Left Wall (x = -6.3) and Right Wall (x = +6.3) of the UpScripts 3D Office.
  */
-export const CORRIDOR_MIN_Z = -105.5;
+export const CORRIDOR_MIN_Z = -80.5;
 export const CORRIDOR_MAX_Z = 11.2;
 
 export const OFFICE_ROOMS = [
   { id: 'home', label: 'Home', roomName: 'Reception Lobby', cameraZ: 10.2 },
   { id: 'services', label: 'Services', roomName: 'Services Studio', cameraZ: -12.5 },
-  { id: 'portfolio', label: 'Portfolio', roomName: 'Portfolio Gallery', cameraZ: -37.5 },
-  { id: 'internships', label: 'Internships', roomName: 'Internship Lab', cameraZ: -62.5 },
-  { id: 'about', label: 'About', roomName: 'Boardroom', cameraZ: -81.5 },
-  { id: 'contact', label: 'Contact', roomName: 'Client Lounge', cameraZ: -101.0 },
+  { id: 'internships', label: 'Internships', roomName: 'Internship Lab', cameraZ: -37.5 },
+  { id: 'about', label: 'About', roomName: 'Boardroom', cameraZ: -56.5 },
+  { id: 'contact', label: 'Contact', roomName: 'Client Lounge', cameraZ: -76.0 },
 ];
 
 export const OFFICE_WALL_FRAMES = [
@@ -35,7 +33,7 @@ export const OFFICE_WALL_FRAMES = [
     title: 'Engineering Digital Solutions & Future Tech Talent.',
     body: 'From custom web development and network architecture to cybersecurity testing and hands-on online internships—UpScripts helps businesses scale securely and students grow faster.',
     detailNote:
-      'Headquartered in Thrissur, Kerala • Walk forward through the office to inspect all 6 IT services, client case studies, and student internship tracks.',
+      'Headquartered in Thrissur, Kerala • Walk forward through the office to inspect all 6 IT services and student internship tracks.',
     highlights: ['6 Core IT Services', '4 Internship Tracks', 'Security-First'],
     ctaLabel: 'Explore Office & Services',
     kind: 'hero',
@@ -50,7 +48,7 @@ export const OFFICE_WALL_FRAMES = [
     title: 'Production Engineering & Mentorship Studio',
     body: '$ npx upscripts deploy --edge\n✓ Full-Stack Web Apps & Zero-Trust Networks\n✓ OWASP Security Audits & Data Continuity\n✓ 3-Month Project-Based Student Internships',
     detailNote:
-      'Click any wall panel across all 6 rooms to zoom straight in for crystal-clear reading.',
+      'Click any wall panel across all 5 rooms to zoom straight in for crystal-clear reading.',
     highlights: ['Web • Net • Cyber', 'Thrissur, Kerala', 'Zero-Bloat Stack'],
     ctaLabel: 'UpScripts Studio Live',
     kind: 'console',
@@ -75,32 +73,13 @@ export const OFFICE_WALL_FRAMES = [
     theme: 'light',
   })),
 
-  // ===== ROOM 03: CLIENT SHOWCASE PORTFOLIO GALLERY (6 FRAMED EXHIBITS ON BOTH WALLS) =====
-  ...PORTFOLIO_PROJECTS.map((proj, idx) => ({
-    id: `portfolio-${proj.id}`,
-    roomId: 'portfolio',
-    side: idx % 2 === 0 ? 'left' : 'right',
-    z: -41.5 - Math.floor(idx / 2) * 6.5,
-    eyebrow: `PORTFOLIO GALLERY • EXHIBIT 0${idx + 1} • ${proj.category.toUpperCase()}`,
-    title: proj.title,
-    body: `${proj.summary}\n\nChallenge: ${proj.challenge}\nSolution: ${proj.solution}`,
-    detailNote: `Client: ${proj.client} • Benchmarks: ${proj.metrics
-      .map((m) => `${m.label}: ${m.value}`)
-      .join('  |  ')}`,
-    highlights: [proj.impact, proj.stack[0], proj.stack[1]],
-    ctaLabel: 'Build Something Similar',
-    kind: 'portfolio',
-    payload: proj,
-    theme: 'light',
-  })),
-
-  // ===== ROOM 04: STUDENT INTERNSHIP LAB =====
+  // ===== ROOM 03: STUDENT INTERNSHIP LAB =====
   {
     id: 'intern-tracks',
     roomId: 'internships',
     side: 'left',
-    z: -66.5,
-    eyebrow: 'ROOM 04 • INTERNSHIP LAB • 4 PRACTICAL TRACKS',
+    z: -41.5,
+    eyebrow: 'ROOM 03 • INTERNSHIP LAB • 4 PRACTICAL TRACKS',
     title: 'Hands-On Online Student Internships',
     body: INTERNSHIP_TRACKS.map((t, i) => `0${i + 1}. ${t.title} — ${t.skills}`).join('\n'),
     detailNote:
@@ -114,7 +93,7 @@ export const OFFICE_WALL_FRAMES = [
     id: 'intern-cohort',
     roomId: 'internships',
     side: 'right',
-    z: -66.5,
+    z: -41.5,
     eyebrow: 'CURRENT / UPCOMING COHORT • 100% ONLINE',
     title: '3-Month Online Program',
     body: `Batch Dates: ${SITE_CONFIG.batchDates}\n\n${INTERNSHIP_STEPS.map(
@@ -128,13 +107,13 @@ export const OFFICE_WALL_FRAMES = [
     theme: 'brand',
   },
 
-  // ===== ROOM 05: EXECUTIVE GLASS BOARDROOM =====
+  // ===== ROOM 04: EXECUTIVE GLASS BOARDROOM =====
   {
     id: 'about-story',
     roomId: 'about',
     side: 'left',
-    z: -85.5,
-    eyebrow: 'ROOM 05 • EXECUTIVE BOARDROOM • ABOUT UPSCRIPTS',
+    z: -60.5,
+    eyebrow: 'ROOM 04 • EXECUTIVE BOARDROOM • ABOUT UPSCRIPTS',
     title: 'Built in Thrissur for Reliable Systems & Rising Talent.',
     body: 'UpScripts is an IT services and student internship startup headquartered in Thrissur, Kerala. We partner with growing businesses to engineer modern web products, resilient networks, and secure workflows while mentoring future engineers.',
     detailNote:
@@ -148,7 +127,7 @@ export const OFFICE_WALL_FRAMES = [
     id: 'about-pillars',
     roomId: 'about',
     side: 'right',
-    z: -85.5,
+    z: -60.5,
     eyebrow: 'WHY UPSCRIPTS • 3 CORE VALUE PILLARS',
     title: 'Engineering Standards We Live By',
     body: VALUE_PILLARS.map((p, i) => `0${i + 1}. ${p.title}: ${p.description}`).join('\n'),
@@ -160,13 +139,13 @@ export const OFFICE_WALL_FRAMES = [
     theme: 'light',
   },
 
-  // ===== ROOM 06: CLIENT CONSULTATION LOUNGE =====
+  // ===== ROOM 05: CLIENT CONSULTATION LOUNGE =====
   {
     id: 'contact-direct',
     roomId: 'contact',
     side: 'left',
-    z: -105.0,
-    eyebrow: 'ROOM 06 • CLIENT LOUNGE • DIRECT CONTACT',
+    z: -80.0,
+    eyebrow: 'ROOM 05 • CLIENT LOUNGE • DIRECT CONTACT',
     title: 'Visit or Connect with UpScripts',
     body: `Location: ${SITE_CONFIG.locationFull}\nEmail: ${SITE_CONFIG.email}\nPhone / WhatsApp: ${SITE_CONFIG.phone}\n\nTypical response time: under 24 business hours.`,
     detailNote:
@@ -180,7 +159,7 @@ export const OFFICE_WALL_FRAMES = [
     id: 'contact-form-frame',
     roomId: 'contact',
     side: 'right',
-    z: -105.0,
+    z: -80.0,
     eyebrow: 'START A PROJECT OR INTERNSHIP',
     title: 'Send Us an Inquiry Today',
     body: 'Choose from all 6 IT Services, Internship Application, or General Inquiry—and send your requirements directly to our Thrissur team.\n\nUse the "Open Inquiry Form" button below to submit your message instantly.',
@@ -421,7 +400,7 @@ export function createWallFrameTexture(
   ctx.textAlign = 'right';
   ctx.fillStyle = isBrand ? '#E32E2C' : '#F96525';
   ctx.font = '700 20px monospace';
-  const isActionable = ['hero', 'console', 'service', 'portfolio', 'internships', 'about', 'contact'].includes(frame.kind);
+  const isActionable = ['hero', 'console', 'service', 'internships', 'about', 'contact'].includes(frame.kind);
   ctx.fillText(
     highRes
       ? isActionable

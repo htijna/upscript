@@ -6,6 +6,16 @@
       "source": "/sitemap",
       "destination": "/sitemap.xml",
       "permanent": true
+    },
+    {
+      "source": "/portfolio",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/",
+      "destination": "/services",
+      "permanent": true
     }
   ],
   "headers": [

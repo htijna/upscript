@@ -14,7 +14,6 @@ import {
 import {
   SITE_CONFIG,
   SERVICES,
-  PORTFOLIO_PROJECTS,
   INTERNSHIP_TRACKS,
   INTERNSHIP_STEPS,
   VALUE_PILLARS,
@@ -22,7 +21,7 @@ import {
 
 /**
  * Accessible, fast scrollable 2D "Quick Read" overlay displaying all UpScripts
- * services, portfolio case studies, internships, about pillars, and contact info
+ * services, internships, about pillars, and contact info
  * for visitors on slow connections, assistive readers, or quick skimming.
  */
 export default function QuickReadModal({
@@ -155,44 +154,6 @@ export default function QuickReadModal({
           </div>
         </section>
 
-        {/* Portfolio */}
-        <section className="mt-8">
-          <h3 className="font-display text-lg font-extrabold text-[#141112]">
-            Portfolio &amp; Case Studies
-          </h3>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            {PORTFOLIO_PROJECTS.map((p) => (
-              <div
-                key={p.id}
-                className="rounded-2xl border border-black/[0.08] bg-[#FAFAFA] p-4"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] font-bold uppercase text-[#C52323]">
-                    {p.category}
-                  </span>
-                  <span className="font-mono text-[10px] font-bold text-[#141112]">
-                    {p.impact}
-                  </span>
-                </div>
-                <h4 className="mt-1 font-display text-sm font-bold text-[#141112]">
-                  {p.title}
-                </h4>
-                <p className="mt-1 text-xs leading-relaxed text-[#57534E]">{p.summary}</p>
-                <div className="mt-2.5 flex flex-wrap gap-1">
-                  {p.stack.map((t) => (
-                    <span
-                      key={t}
-                      className="rounded-md border border-black/[0.06] bg-white px-2 py-0.5 font-mono text-[10px] text-[#57534E]"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
         {/* Internships */}
         <section className="mt-8 rounded-3xl bg-brand-gradient p-5 text-white sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -275,7 +236,6 @@ export default function QuickReadModal({
             <p className="pt-1">© 2026 UpScripts. All rights reserved.</p>
             <nav aria-label="Dedicated pages" className="flex flex-wrap gap-x-3 gap-y-1 pt-1 text-[11px] font-semibold text-[#C52323]">
               <a href="/services" className="hover:underline">Services</a>
-              <a href="/portfolio" className="hover:underline">Portfolio</a>
               <a href="/internships" className="hover:underline">Internships</a>
               <a href="/about" className="hover:underline">About</a>
               <a href="/contact" className="hover:underline">Contact</a>

@@ -76,7 +76,6 @@ const OfficeTourBar = React.memo(function OfficeTourBar({
   const getActionLabel = (frame) => {
     if (!frame) return null;
     if (frame.kind === 'service') return 'Request Service';
-    if (frame.kind === 'portfolio') return 'Start Similar';
     if (frame.kind === 'internships') return 'Apply Now';
     if (frame.kind === 'contact') return 'Open Form';
     if (frame.kind === 'about') return 'Contact Us';

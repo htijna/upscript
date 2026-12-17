@@ -2,7 +2,6 @@ import React from 'react';
 import {
   SITE_CONFIG,
   SERVICES,
-  PORTFOLIO_PROJECTS,
   INTERNSHIP_TRACKS,
   INTERNSHIP_STEPS,
   VALUE_PILLARS,
@@ -12,7 +11,7 @@ const isConfigured = (val) => Boolean(val && !String(val).includes('[YOUR_'));
 
 /**
  * Semantic, screen-reader-accessible text mirror of the content painted onto the
- * 18 WebGL 3D wall frames. Ensures WCAG accessibility and allows search engines
+ * 14 WebGL 3D wall frames. Ensures WCAG accessibility and allows search engines
  * executing JavaScript to index the exact copy displayed inside the 3D office.
  */
 const AccessibleOfficeContent = React.memo(function AccessibleOfficeContent({
@@ -23,7 +22,6 @@ const AccessibleOfficeContent = React.memo(function AccessibleOfficeContent({
     <main className="sr-only" aria-label="UpScripts 3D Office Content">
       <nav aria-label="Standalone Pages">
         <a href="/services">IT Services</a>
-        <a href="/portfolio">Portfolio &amp; Case Studies</a>
         <a href="/internships">3-Month Online Internships</a>
         <a href="/about">About UpScripts</a>
         <a href="/contact">Contact UpScripts</a>
@@ -53,24 +51,6 @@ const AccessibleOfficeContent = React.memo(function AccessibleOfficeContent({
             >
               Request {srv.title}
             </button>
-          </article>
-        ))}
-      </section>
-
-      <section aria-labelledby="sr-portfolio-heading">
-        <h2 id="sr-portfolio-heading">Portfolio &amp; Case Studies</h2>
-        {PORTFOLIO_PROJECTS.map((proj) => (
-          <article key={proj.id}>
-            <h3>
-              {proj.title} — {proj.category}
-            </h3>
-            <p>{proj.summary}</p>
-            <p>
-              Challenge: {proj.challenge} Solution: {proj.solution}
-            </p>
-            <p>
-              Client: {proj.client}. Result: {proj.impact}. Stack: {proj.stack.join(', ')}.
-            </p>
           </article>
         ))}
       </section>

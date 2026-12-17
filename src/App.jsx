@@ -16,7 +16,6 @@ import { soundFx } from './utils/soundFx';
 const ROOM_PAGE_TITLES = [
   'UpScripts — IT Services & Online Internships | Thrissur, Kerala',
   'IT Services — Web, Networking & Cybersecurity | UpScripts',
-  'Portfolio & Case Studies | UpScripts Thrissur',
   '3-Month Online Student Internships | UpScripts',
   'About UpScripts | Thrissur, Kerala',
   'Contact UpScripts | Start a Project or Internship',
@@ -199,13 +198,13 @@ export default function App() {
       soundFx.playToggle(true);
       if (modalKind === 'internships') {
         const internFrame = OFFICE_WALL_FRAMES.find((f) => f.id === 'intern-cohort');
-        targetZRef.current = -62.5;
+        targetZRef.current = -37.5;
         setModalFrame(internFrame);
       } else {
         const contactFrame = OFFICE_WALL_FRAMES.find(
           (f) => f.id === 'contact-form-frame'
         );
-        targetZRef.current = -101.0;
+        targetZRef.current = -76.0;
         setModalFrame(contactFrame);
       }
     },
@@ -219,17 +218,6 @@ export default function App() {
         navigateToRoom('services');
       } else if (frame.kind === 'service' && frame.payload) {
         handleOpenContactWithSubject(frame.payload.title, 'contact');
-      } else if (frame.kind === 'portfolio' && frame.payload) {
-        const map = {
-          'Web Apps': 'Web Design & Development',
-          Cybersecurity: 'Cybersecurity Testing',
-          Networking: 'Network Design & Troubleshooting',
-          Automation: 'Digital Transformation',
-        };
-        handleOpenContactWithSubject(
-          map[frame.payload.category] || 'General Inquiry',
-          'contact'
-        );
       } else if (frame.kind === 'internships') {
         handleOpenContactWithSubject('Internship Application', 'internships');
       } else if (frame.kind === 'about' || frame.kind === 'contact') {
