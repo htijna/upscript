@@ -1,9 +1,17 @@
+// Edit these values before deploying live.
+// To receive real email submissions for free without a backend, paste a Web3Forms
+// access key (https://web3forms.com) or a Formspree endpoint (https://formspree.io).
 export const SITE_CONFIG = {
   companyName: 'UpScripts',
   location: 'Thrissur, Kerala',
   locationFull: 'Thrissur, Kerala, India',
   email: '[YOUR_EMAIL]',
   phone: '[YOUR_PHONE]',
+  // Digits only with country code for WhatsApp links (e.g. '919876543210')
+  whatsappNumber: '',
+  // Optional: paste your free Web3Forms access key OR Formspree endpoint URL
+  web3formsAccessKey: '',
+  formspreeEndpoint: '',
   batchDates: 'Rolling Admissions / Jan 2027 – Mar 2027',
   socials: {
     linkedin: 'https://linkedin.com',

@@ -2,33 +2,80 @@ import React, { useEffect, useState } from 'react';
 import {
   X,
   ArrowRight,
-  ArrowUpRight,
   CheckCircle2,
   MapPin,
   Mail,
   Phone,
   Send,
-  GraduationCap,
   Linkedin,
   Instagram,
   Github,
   RotateCcw,
+  MessageCircle,
+  Loader2,
+  AlertCircle,
 } from 'lucide-react';
 import {
   SITE_CONFIG,
   INTERNSHIP_TRACKS,
   INTERNSHIP_STEPS,
-  VALUE_PILLARS,
   CONTACT_SUBJECTS,
 } from '../data/siteData';
+
+/**
+ * Helper to submit form data via Web3Forms or Formspree if configured in SITE_CONFIG.
+ * Falls back cleanly to local confirmation + pre-filled WhatsApp / mailto options when unset.
+ */
+async function submitLeadPayload(payload, formName) {
+  const web3Key = (SITE_CONFIG.web3formsAccessKey || '').trim();
+  const formspreeUrl = (SITE_CONFIG.formspreeEndpoint || '').trim();
+
+  if (web3Key) {
+    const res = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: web3Key,
+        subject: `[UpScripts] ${formName}: ${payload.subject || payload.track || 'New Lead'}`,
+        from_name: payload.name,
+        ...payload,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.message || 'Submission failed. Please try WhatsApp or email.');
+    }
+    return { delivered: true, provider: 'email' };
+  }
+
+  if (formspreeUrl) {
+    const res = await fetch(formspreeUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ form: formName, ...payload }),
+    });
+    if (!res.ok) {
+      throw new Error('Submission failed. Please try WhatsApp or email.');
+    }
+    return { delivered: true, provider: 'email' };
+  }
+
+  // No remote endpoint configured yet — return local preview confirmation
+  return { delivered: false, provider: 'local' };
+}
+
+function buildWhatsAppUrl(text) {
+  const digits = (SITE_CONFIG.whatsappNumber || SITE_CONFIG.phone || '').replace(/\D/g, '');
+  const encoded = encodeURIComponent(text);
+  return digits ? `https://wa.me/${digits}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+}
 
 export default function FrameInspectorModal({
   frame,
   contactSubject = 'Web Design & Development',
   onClose,
-  onOpenContactWithSubject,
-  onJumpToRoom,
   onSignalPulse,
+  onSubmitSuccess,
 }) {
   const [contactForm, setContactForm] = useState({
     name: '',
@@ -36,7 +83,12 @@ export default function FrameInspectorModal({
     subject: contactSubject,
     message: '',
   });
-  const [contactSent, setContactSent] = useState(false);
+  const [contactStatus, setContactStatus] = useState({
+    sending: false,
+    sent: false,
+    deliveredRemotely: false,
+    error: '',
+  });
 
   const [internForm, setInternForm] = useState({
     name: '',
@@ -45,15 +97,19 @@ export default function FrameInspectorModal({
     track: 'Web Development',
     portfolio: '',
   });
-  const [internSent, setInternSent] = useState(false);
+  const [internStatus, setInternStatus] = useState({
+    sending: false,
+    sent: false,
+    deliveredRemotely: false,
+    error: '',
+  });
 
   useEffect(() => {
     setContactForm((prev) => ({ ...prev, subject: contactSubject }));
-    setContactSent(false);
-    setInternSent(false);
+    setContactStatus({ sending: false, sent: false, deliveredRemotely: false, error: '' });
+    setInternStatus({ sending: false, sent: false, deliveredRemotely: false, error: '' });
   }, [frame, contactSubject]);
 
-  // Close cleanly on Escape key
   useEffect(() => {
     if (!frame) return;
     const onKey = (e) => {
@@ -67,36 +123,78 @@ export default function FrameInspectorModal({
 
   const isContact = frame.kind === 'contact';
   const isIntern = frame.kind === 'internships';
-  const isService = frame.kind === 'service';
-  const isPortfolio = frame.kind === 'portfolio';
-  const isAbout = frame.kind === 'about';
-  const isHero = frame.kind === 'hero' || frame.kind === 'console';
   const isFooterInfo = frame.kind === 'footer';
 
-  const handleContactSubmit = (e) => {
+  const hasValidEmail =
+    SITE_CONFIG.email && !SITE_CONFIG.email.includes('[YOUR_EMAIL]');
+
+  const handleContactSubmit = async (e) => {
     e.preventDefault();
-    setContactSent(true);
-    onSignalPulse?.();
+    setContactStatus({ sending: true, sent: false, deliveredRemotely: false, error: '' });
+    try {
+      const result = await submitLeadPayload(contactForm, 'Website Inquiry');
+      setContactStatus({
+        sending: false,
+        sent: true,
+        deliveredRemotely: result.delivered,
+        error: '',
+      });
+      onSignalPulse?.();
+      onSubmitSuccess?.();
+    } catch (err) {
+      setContactStatus({
+        sending: false,
+        sent: false,
+        deliveredRemotely: false,
+        error: err.message || 'Could not send right now.',
+      });
+    }
   };
 
-  const handleInternSubmit = (e) => {
+  const handleInternSubmit = async (e) => {
     e.preventDefault();
-    setInternSent(true);
+    setInternStatus({ sending: true, sent: false, deliveredRemotely: false, error: '' });
+    try {
+      const result = await submitLeadPayload(internForm, 'Internship Application');
+      setInternStatus({
+        sending: false,
+        sent: true,
+        deliveredRemotely: result.delivered,
+        error: '',
+      });
+      onSubmitSuccess?.();
+    } catch (err) {
+      setInternStatus({
+        sending: false,
+        sent: false,
+        deliveredRemotely: false,
+        error: err.message || 'Could not submit right now.',
+      });
+    }
   };
+
+  const contactSummaryText = `Hi UpScripts! My name is ${contactForm.name || '[Name]'} (${
+    contactForm.email || '[Email]'
+  }). Subject: ${contactForm.subject}. Message: ${contactForm.message}`;
+
+  const internSummaryText = `Hi UpScripts! I'd like to apply for the ${
+    internForm.track
+  } internship. Name: ${internForm.name}, Email: ${internForm.email}, College: ${
+    internForm.college
+  }${internForm.portfolio ? `, Portfolio: ${internForm.portfolio}` : ''}.`;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/35 p-0 backdrop-blur-[3px] sm:items-center sm:p-5"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/38 p-0 backdrop-blur-[3px] sm:items-center sm:p-5"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="relative max-h-[84dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-t-3xl border border-[#E32E2C]/20 bg-white/97 p-5 pb-7 shadow-[0_28px_80px_-20px_rgba(20,17,18,0.45)] backdrop-blur-xl sm:rounded-3xl sm:p-7"
+        className="relative max-h-[86dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-t-3xl border border-[#E32E2C]/20 bg-white/98 p-5 pb-7 shadow-[0_28px_80px_-20px_rgba(20,17,18,0.45)] backdrop-blur-xl sm:rounded-3xl sm:p-7"
         style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom, 0px))' }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Mobile bottom-sheet handle bar */}
         <div
           aria-hidden="true"
           className="mx-auto mb-3 h-1 w-10 rounded-full bg-black/15 sm:hidden"
@@ -106,200 +204,46 @@ export default function FrameInspectorModal({
           type="button"
           onClick={onClose}
           className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#57534E] active:scale-95 hover:text-[#141112]"
-          aria-label="Close inspector and return to corridor"
+          aria-label="Close modal"
         >
           <X className="h-4 w-4" />
         </button>
 
-        {/* ===== HERO / WELCOME FRAME ===== */}
-        {isHero && (
-          <div>
-            <span className="inline-block rounded-full bg-[#FFF4F0] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#C52323]">
-              {frame.eyebrow}
-            </span>
-            <h2 className="mt-3 font-display text-2xl font-extrabold text-[#141112]">
-              Engineering Digital{' '}
-              <span className="text-brand-gradient">Solutions</span> &amp; Future Tech
-              Talent.
-            </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-[#44403C]">
-              From custom web development and network architecture to cybersecurity
-              testing and hands-on online internships—UpScripts helps businesses scale
-              securely and students grow faster.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onJumpToRoom?.('services');
-                }}
-                className="btn-3d-brand inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-white sm:text-sm"
-              >
-                Walk to Services Studio
-                <ArrowRight className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  onOpenContactWithSubject?.('Internship Application', 'internships')
-                }
-                className="btn-3d-white inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#A61F1F] sm:text-sm"
-              >
-                <GraduationCap className="h-4 w-4 text-[#F96525]" />
-                Apply for Internship
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* ===== SERVICE FRAME ===== */}
-        {isService && frame.payload && (
-          <div>
-            <span className="inline-block rounded-full bg-[#FFF4F0] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#C52323]">
-              {frame.eyebrow}
-            </span>
-            <h2 className="mt-3 font-display text-2xl font-extrabold text-[#141112]">
-              {frame.payload.title}
-            </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-[#44403C]">
-              {frame.payload.description}
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {frame.highlights?.map((h) => (
-                <span
-                  key={h}
-                  className="rounded-full border border-[#E32E2C]/15 bg-[#FFF7F5] px-3 py-1 text-xs font-semibold text-[#A61F1F]"
-                >
-                  {h}
-                </span>
-              ))}
-            </div>
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.07] pt-5">
-              <button
-                type="button"
-                onClick={onClose}
-                className="text-xs font-semibold text-[#57534E] hover:text-[#141112]"
-              >
-                ← Back to 3D Studio
-              </button>
-              <button
-                type="button"
-                onClick={() => onOpenContactWithSubject?.(frame.payload.title, 'contact')}
-                className="btn-3d-brand inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold text-white sm:text-sm"
-              >
-                Request This Service
-                <ArrowUpRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* ===== PORTFOLIO CASE STUDY FRAME ===== */}
-        {isPortfolio && frame.payload && (
-          <div>
-            <span className="inline-block rounded-full bg-[#FFF4F0] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#C52323]">
-              {frame.payload.category} • {frame.payload.client}
-            </span>
-            <h2 className="mt-3 font-display text-2xl font-extrabold text-[#141112]">
-              {frame.payload.title}
-            </h2>
-
-            <div className="mt-4 grid grid-cols-3 gap-2.5">
-              {frame.payload.metrics.map((m) => (
-                <div
-                  key={m.label}
-                  className="rounded-2xl border border-black/[0.07] bg-[#FAFAFA] p-3 text-center"
-                >
-                  <p className="font-display text-base font-extrabold text-brand-gradient sm:text-lg">
-                    {m.value}
-                  </p>
-                  <p className="text-[10px] font-semibold text-[#57534E]">{m.label}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-5 space-y-3 text-sm text-[#44403C]">
-              <div>
-                <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#141112]">
-                  Challenge
-                </h4>
-                <p className="mt-1">{frame.payload.challenge}</p>
-              </div>
-              <div>
-                <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#141112]">
-                  UpScripts Solution
-                </h4>
-                <p className="mt-1">{frame.payload.solution}</p>
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {frame.payload.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-lg border border-black/[0.07] bg-[#FAFAFA] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#57534E]"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.07] pt-5">
-              <button
-                type="button"
-                onClick={onClose}
-                className="text-xs font-semibold text-[#57534E] hover:text-[#141112]"
-              >
-                ← Back to Gallery Hall
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const map = {
-                    'Web Apps': 'Web Design & Development',
-                    Cybersecurity: 'Cybersecurity Testing',
-                    Networking: 'Network Design & Troubleshooting',
-                    Automation: 'Digital Transformation',
-                  };
-                  onOpenContactWithSubject?.(
-                    map[frame.payload.category] || 'General Inquiry',
-                    'contact'
-                  );
-                }}
-                className="btn-3d-brand inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-white"
-              >
-                Build Something Similar
-                <ArrowUpRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* ===== INTERNSHIPS APPLICATION FRAME ===== */}
+        {/* ===== INTERNSHIPS APPLICATION FORM ===== */}
         {isIntern && (
           <div>
-            {internSent ? (
-              <div className="py-6 text-center">
+            {internStatus.sent ? (
+              <div className="py-5 text-center">
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-lg">
                   <CheckCircle2 className="h-7 w-7" />
                 </div>
                 <h3 className="mt-4 font-display text-2xl font-extrabold text-[#141112]">
-                  Application Received!
+                  Application Ready!
                 </h3>
                 <p className="mt-2 text-sm text-[#44403C]">
-                  Thanks, <span className="font-bold text-[#141112]">{internForm.name}</span>!
-                  Your application for{' '}
-                  <span className="font-bold text-[#C52323]">{internForm.track}</span> is
-                  logged. We&apos;ll email {internForm.email} within 48 hours.
+                  Thanks, <span className="font-bold text-[#141112]">{internForm.name}</span>!{' '}
+                  {internStatus.deliveredRemotely
+                    ? `Your ${internForm.track} application was emailed to UpScripts. We'll respond to ${internForm.email} within 48 hours.`
+                    : `Your ${internForm.track} application is recorded. You can also send it directly via WhatsApp below for instant follow-up.`}
                 </p>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="btn-3d-brand mt-5 rounded-full px-6 py-2.5 text-xs font-bold text-white"
-                >
-                  Return to 3D Office
-                </button>
+                <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+                  <a
+                    href={buildWhatsAppUrl(internSummaryText)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-3d-brand inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold text-white"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Send on WhatsApp
+                  </a>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="btn-3d-white rounded-full px-5 py-2.5 text-xs font-bold text-[#141112]"
+                  >
+                    Back to 3D Office
+                  </button>
+                </div>
               </div>
             ) : (
               <>
@@ -325,6 +269,13 @@ export default function FrameInspectorModal({
                     </div>
                   ))}
                 </div>
+
+                {internStatus.error && (
+                  <div className="mt-3 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span>{internStatus.error}</span>
+                  </div>
+                )}
 
                 <form onSubmit={handleInternSubmit} className="mt-4 space-y-3.5">
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -385,10 +336,20 @@ export default function FrameInspectorModal({
                   />
                   <button
                     type="submit"
-                    className="btn-3d-brand flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white"
+                    disabled={internStatus.sending}
+                    className="btn-3d-brand flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white disabled:opacity-70"
                   >
-                    Submit Internship Application
-                    <ArrowRight className="h-4 w-4" />
+                    {internStatus.sending ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Submitting...
+                      </>
+                    ) : (
+                      <>
+                        Submit Internship Application
+                        <ArrowRight className="h-4 w-4" />
+                      </>
+                    )}
                   </button>
                 </form>
               </>
@@ -396,63 +357,54 @@ export default function FrameInspectorModal({
           </div>
         )}
 
-        {/* ===== ABOUT & 3 PILLARS FRAME ===== */}
-        {isAbout && (
-          <div>
-            <span className="inline-block rounded-full bg-[#FFF4F0] px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#C52323]">
-              Executive Boardroom • Thrissur, Kerala
-            </span>
-            <h2 className="mt-3 font-display text-2xl font-extrabold text-[#141112]">
-              About &amp; Why <span className="text-brand-gradient">UpScripts</span>
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#44403C]">
-              UpScripts is an IT services and student internship startup headquartered in
-              Thrissur, Kerala—delivering dependable software, hardened infrastructure,
-              and project-based mentorship.
-            </p>
-            <div className="mt-4 space-y-2.5">
-              {VALUE_PILLARS.map((p, idx) => (
-                <div
-                  key={p.title}
-                  className="rounded-2xl border border-black/[0.07] bg-[#FAFAFA] p-3.5"
-                >
-                  <div className="flex items-center justify-between">
-                    <h4 className="font-display text-sm font-bold text-[#141112]">
-                      0{idx + 1}. {p.title}
-                    </h4>
-                    <span className="font-mono text-[10px] font-bold text-[#C52323]">
-                      {p.metric}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-[#57534E]">{p.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ===== CONTACT & INTERACTIVE INQUIRY FORM FRAME ===== */}
+        {/* ===== CONTACT & INTERACTIVE INQUIRY FORM ===== */}
         {isContact && (
           <div>
-            {contactSent ? (
-              <div className="py-6 text-center">
+            {contactStatus.sent ? (
+              <div className="py-5 text-center">
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-lg">
                   <CheckCircle2 className="h-7 w-7" />
                 </div>
                 <h3 className="mt-4 font-display text-2xl font-extrabold text-[#141112]">
-                  Message Sent!
+                  {contactStatus.deliveredRemotely ? 'Message Sent!' : 'Inquiry Saved!'}
                 </h3>
                 <p className="mt-2 text-sm text-[#44403C]">
-                  Thank you, <span className="font-bold text-[#141112]">{contactForm.name}</span>.
-                  Your inquiry regarding{' '}
-                  <span className="font-bold text-[#C52323]">{contactForm.subject}</span>{' '}
-                  has been received—we&apos;ll reply to {contactForm.email}.
+                  Thank you,{' '}
+                  <span className="font-bold text-[#141112]">{contactForm.name}</span>.{' '}
+                  {contactStatus.deliveredRemotely
+                    ? `Your inquiry about ${contactForm.subject} was delivered to UpScripts. We'll reply to ${contactForm.email}.`
+                    : `Your inquiry about ${contactForm.subject} is prepared. Tap WhatsApp below to send it directly to our team right away.`}
                 </p>
-                <div className="mt-5 flex justify-center gap-2.5">
+                <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+                  <a
+                    href={buildWhatsAppUrl(contactSummaryText)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-3d-brand inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold text-white"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Send via WhatsApp
+                  </a>
+                  {hasValidEmail && (
+                    <a
+                      href={`mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(
+                        `[UpScripts] ${contactForm.subject}`
+                      )}&body=${encodeURIComponent(contactSummaryText)}`}
+                      className="btn-3d-white inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold text-[#A61F1F]"
+                    >
+                      <Mail className="h-3.5 w-3.5" />
+                      Open Email App
+                    </a>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
-                      setContactSent(false);
+                      setContactStatus({
+                        sending: false,
+                        sent: false,
+                        deliveredRemotely: false,
+                        error: '',
+                      });
                       setContactForm({
                         name: '',
                         email: '',
@@ -460,17 +412,10 @@ export default function FrameInspectorModal({
                         message: '',
                       });
                     }}
-                    className="btn-3d-white inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold text-[#A61F1F]"
+                    className="btn-3d-white inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold text-[#57534E]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
-                    Send Another
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="btn-3d-brand rounded-full px-5 py-2.5 text-xs font-bold text-white"
-                  >
-                    Back to Lounge
+                    New
                   </button>
                 </div>
               </div>
@@ -503,6 +448,13 @@ export default function FrameInspectorModal({
                     </span>
                   </div>
                 </div>
+
+                {contactStatus.error && (
+                  <div className="mt-3 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span>{contactStatus.error}</span>
+                  </div>
+                )}
 
                 <form onSubmit={handleContactSubmit} className="mt-4 space-y-3.5">
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -553,13 +505,37 @@ export default function FrameInspectorModal({
                     className="w-full resize-none rounded-xl border border-black/[0.1] bg-[#FAFAFA] px-3.5 py-2.5 text-base text-[#141112] outline-none focus:border-[#E32E2C] focus:bg-white sm:text-sm"
                   />
 
-                  <button
-                    type="submit"
-                    className="btn-3d-brand flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white"
-                  >
-                    Send Message
-                    <Send className="h-4 w-4" />
-                  </button>
+                  <div className="flex flex-col gap-2.5 sm:flex-row">
+                    <button
+                      type="submit"
+                      disabled={contactStatus.sending}
+                      className="btn-3d-brand flex flex-1 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white disabled:opacity-70"
+                    >
+                      {contactStatus.sending ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          Sending...
+                        </>
+                      ) : (
+                        <>
+                          Send Message
+                          <Send className="h-4 w-4" />
+                        </>
+                      )}
+                    </button>
+
+                    <a
+                      href={buildWhatsAppUrl(
+                        `Hi UpScripts! I'd like to discuss: ${contactForm.subject}`
+                      )}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn-3d-white inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-3 text-xs font-bold text-[#A61F1F] sm:text-sm"
+                    >
+                      <MessageCircle className="h-4 w-4 text-[#E32E2C]" />
+                      WhatsApp
+                    </a>
+                  </div>
                 </form>
               </>
             )}
