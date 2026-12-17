@@ -273,6 +273,13 @@ export default function QuickReadModal({
               {SITE_CONFIG.phone}
             </p>
             <p className="pt-1">© 2026 UpScripts. All rights reserved.</p>
+            <nav aria-label="Dedicated pages" className="flex flex-wrap gap-x-3 gap-y-1 pt-1 text-[11px] font-semibold text-[#C52323]">
+              <a href="/services" className="hover:underline">Services</a>
+              <a href="/portfolio" className="hover:underline">Portfolio</a>
+              <a href="/internships" className="hover:underline">Internships</a>
+              <a href="/about" className="hover:underline">About</a>
+              <a href="/contact" className="hover:underline">Contact</a>
+            </nav>
           </div>
           <div className="flex items-center gap-2">
             {[

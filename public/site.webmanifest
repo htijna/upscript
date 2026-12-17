@@ -1,0 +1,24 @@
+{
+  "name": "UpScripts — IT Services & Online Internships",
+  "short_name": "UpScripts",
+  "description": "Interactive 3D office walkthrough for UpScripts in Thrissur, Kerala: IT services and 3-month online student internships.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f5f3",
+  "theme_color": "#E32E2C",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

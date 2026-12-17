@@ -3,6 +3,7 @@
 // access key (https://web3forms.com) or a Formspree endpoint (https://formspree.io).
 export const SITE_CONFIG = {
   companyName: 'UpScripts',
+  siteUrl: 'https://theupscript.vercel.app',
   location: 'Thrissur, Kerala',
   locationFull: 'Thrissur, Kerala, India',
   email: '[YOUR_EMAIL]',

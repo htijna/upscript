@@ -3,8 +3,19 @@ import OfficeWorld3D from './components/OfficeWorld3D';
 import Navbar from './components/Navbar';
 import OfficeTourBar from './components/OfficeTourBar';
 import SplashPreloader from './components/SplashPreloader';
+import AccessibleOfficeContent from './components/AccessibleOfficeContent';
 import { OFFICE_ROOMS, OFFICE_WALL_FRAMES } from './utils/wallFrameArt';
+import { CONTACT_SUBJECTS } from './data/siteData';
 import { soundFx } from './utils/soundFx';
+
+const ROOM_PAGE_TITLES = [
+  'UpScripts — IT Services & Online Internships | Thrissur, Kerala',
+  'IT Services — Web, Networking & Cybersecurity | UpScripts',
+  'Portfolio & Case Studies | UpScripts Thrissur',
+  '3-Month Online Student Internships | UpScripts',
+  'About UpScripts | Thrissur, Kerala',
+  'Contact UpScripts | Start a Project or Internship',
+];
 
 // Code-split modals so mobile browsers only download them when opened
 const FrameInspectorModal = lazy(() => import('./components/FrameInspectorModal'));
@@ -281,6 +292,36 @@ export default function App() {
   const handleCloseModal = useCallback(() => setModalFrame(null), []);
   const handleSubmitSuccess = useCallback(() => soundFx.playChime(), []);
 
+  useEffect(() => {
+    const title = ROOM_PAGE_TITLES[activeRoomIndex] || ROOM_PAGE_TITLES[0];
+    if (document.title !== title) document.title = title;
+  }, [activeRoomIndex]);
+
+  // Support deep links from static SEO subpages (e.g. /?room=services or /?room=contact&action=contact)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const roomParam = params.get('room');
+    const actionParam = params.get('action');
+    const subjectParam = params.get('subject');
+    if (!roomParam && !actionParam) return;
+
+    if (actionParam === 'internships') {
+      handleOpenContactWithSubject('Internship Application', 'internships');
+    } else if (actionParam === 'contact') {
+      const validSubject =
+        subjectParam && CONTACT_SUBJECTS.includes(subjectParam)
+          ? subjectParam
+          : 'General Inquiry';
+      handleOpenContactWithSubject(validSubject, 'contact');
+    } else if (roomParam) {
+      navigateToRoom(roomParam);
+    }
+
+    if (window.history?.replaceState) {
+      window.history.replaceState(null, '', '/');
+    }
+  }, [handleOpenContactWithSubject, navigateToRoom]);
+
   const isAnyOverlayOpen = Boolean(modalFrame) || floorplanOpen || quickReadOpen;
 
   return (
@@ -291,6 +332,12 @@ export default function App() {
     >
       {/* Branded Splash Preloader (auto-fades once WebGL renders first frame) */}
       <SplashPreloader ready={sceneReady} />
+
+      {/* Semantic Accessible Text Mirror of the 3D Wall Frames (WCAG + Search Indexing) */}
+      <AccessibleOfficeContent
+        onOpenContactWithSubject={handleOpenContactWithSubject}
+        onOpenQuickRead={handleOpenQuickRead}
+      />
 
       {/* Full-Screen 3D UpScripts Office */}
       <OfficeWorld3D

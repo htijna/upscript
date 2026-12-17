@@ -36,10 +36,10 @@ export default function SplashPreloader({ ready = false }) {
           />
         </div>
 
-        <h1 className="mt-5 font-display text-2xl font-extrabold tracking-tight text-[#141112]">
+        <p className="mt-5 font-display text-2xl font-extrabold tracking-tight text-[#141112]">
           Up<span className="text-brand-gradient">Scripts</span>
           <span className="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-[#F96525]" />
-        </h1>
+        </p>
 
         <p className="mt-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#57534E]">
           Opening 3D Office • Thrissur

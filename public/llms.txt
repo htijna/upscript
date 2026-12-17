@@ -1,0 +1,37 @@
+# UpScripts (UpScript / TheUpScript)
+
+> IT services and hands-on online student internship startup headquartered in Thrissur, Kerala, India.
+
+Website: https://theupscript.vercel.app/
+Location: Thrissur, Kerala, India
+Tagline: Engineering Digital Solutions & Future Tech Talent.
+
+## Pages
+
+- [Home — Interactive 3D Office Walkthrough](https://theupscript.vercel.app/): First-person 3D tour of all six UpScripts rooms (Reception Lobby, Services Studio, Portfolio Gallery, Internship Lab, Executive Boardroom, Client Lounge).
+- [IT Services](https://theupscript.vercel.app/services): Detailed overview of all 6 IT services offered in Thrissur, Kerala, and across India.
+- [3-Month Online Student Internships](https://theupscript.vercel.app/internships): Project-based online internship program for college students across 4 engineering tracks.
+- [Portfolio & Case Studies](https://theupscript.vercel.app/portfolio): Six featured engineering projects spanning web apps, cybersecurity, networking, automation, and data recovery.
+- [About UpScripts](https://theupscript.vercel.app/about): Company overview and 3 core value pillars.
+- [Contact UpScripts](https://theupscript.vercel.app/contact): How to start an IT project or apply for an online internship.
+
+## Core IT Services
+
+- **Web Design & Development**: Modern, responsive websites and full-stack web apps built for speed and usability.
+- **Network Design & Troubleshooting**: Reliable network architecture, configuration, diagnostics, and performance optimization.
+- **Cybersecurity Testing**: Vulnerability assessments, penetration testing, and security hardening to keep systems safe.
+- **Digital Transformation**: Helping businesses modernize legacy workflows with smart automation and cloud-ready solutions.
+- **Technical Support**: Dedicated, responsive IT support to resolve hardware, software, and infrastructure issues quickly.
+- **Data Recovery**: Safe, structured recovery solutions for lost, corrupted, or inaccessible business data.
+
+## Online Student Internships
+
+- **Duration & Format**: 3-month (12-week) 100% online, project-based program with weekly mentor reviews and a completion certificate.
+- **Tracks**: Web Development, Networking, Cybersecurity, Python / Full-Stack.
+- **Flow**: Apply -> Work on Real Projects -> Earn Experience & Certificate.
+
+## Value Pillars
+
+- **Practical Engineering**: Maintainable, clean systems grounded in real-world performance.
+- **Security-First Mindset**: Security hardening and data resilience built into every architecture.
+- **Transparent Delivery**: Clear timelines, direct communication with engineers in Thrissur, and predictable milestones.

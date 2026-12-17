@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://theupscript.vercel.app/sitemap.xml
