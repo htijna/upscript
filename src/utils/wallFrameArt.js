@@ -12,8 +12,11 @@ import {
  * Manifest of all 6 rooms and 18 physical 3D photo frames mounted directly
  * on the Left Wall (x = -6.3) and Right Wall (x = +6.3) of the UpScripts 3D Office.
  */
+export const CORRIDOR_MIN_Z = -105.5;
+export const CORRIDOR_MAX_Z = 11.2;
+
 export const OFFICE_ROOMS = [
-  { id: 'home', label: 'Home', roomName: 'Reception Lobby', cameraZ: 9.2 },
+  { id: 'home', label: 'Home', roomName: 'Reception Lobby', cameraZ: 10.2 },
   { id: 'services', label: 'Services', roomName: 'Services Studio', cameraZ: -12.5 },
   { id: 'portfolio', label: 'Portfolio', roomName: 'Portfolio Gallery', cameraZ: -37.5 },
   { id: 'internships', label: 'Internships', roomName: 'Internship Lab', cameraZ: -62.5 },
@@ -484,4 +487,81 @@ export function createRoomSignTexture(
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = maxAnisotropy;
   return tex;
+}
+
+/**
+ * Backlit architectural 3D channel-letter textures ("WELCOME TO UPSCRIPTS") mounted
+ * directly on the white header beam above the glass entrance doors — zero boxes or frames.
+ * Returns separate transparent glow/depth layer + crisp white front face layer for true 3D lift.
+ */
+export function createEntranceDoorSignTextures(
+  maxAnisotropy = 8,
+  isMobile = false,
+  isLowEnd = false
+) {
+  const scale = isLowEnd ? 0.8 : isMobile ? 1.0 : 1.45;
+  const W = 2048;
+  const H = 340;
+  const text = 'WELCOME TO UPSCRIPTS';
+  // Tighter horizontal tracking/size on narrow mobile so full text fits portrait viewports
+  const fontSpec = isMobile
+    ? '800 94px "Plus Jakarta Sans", Inter, Arial, sans-serif'
+    : '800 124px "Plus Jakarta Sans", Inter, Arial, sans-serif';
+  const maxTextW = isMobile ? 1240 : 1860;
+  const cy = H * 0.52;
+
+  const makeTex = (mode) => {
+    const c = document.createElement('canvas');
+    c.width = Math.round(W * scale);
+    c.height = Math.round(H * scale);
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.scale(scale, scale);
+    ctx.font = fontSpec;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    if (mode === 'halo') {
+      // Soft multi-pass red-orange backlit neon aura + subtle 3D depth rim behind letters
+      ctx.save();
+      ctx.shadowColor = 'rgba(227, 46, 44, 0.72)';
+      ctx.shadowBlur = 34;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 6;
+      ctx.fillStyle = 'rgba(249, 101, 37, 0.58)';
+      ctx.fillText(text, W / 2, cy, maxTextW);
+
+      ctx.shadowColor = 'rgba(249, 101, 37, 0.82)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 3;
+      ctx.fillStyle = '#E8442C';
+      ctx.fillText(text, W / 2, cy + 2, maxTextW);
+      ctx.restore();
+    } else {
+      // Crisp bright-white raised front channel-letter faces with fine warm edge definition
+      ctx.save();
+      ctx.shadowColor = 'rgba(227, 46, 44, 0.42)';
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetY = 2;
+      ctx.strokeStyle = 'rgba(236, 76, 49, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.strokeText(text, W / 2, cy, maxTextW);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(text, W / 2, cy, maxTextW);
+      ctx.restore();
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = maxAnisotropy;
+    tex.magFilter = THREE.LinearFilter;
+    tex.minFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    return tex;
+  };
+
+  return {
+    haloTex: makeTex('halo'),
+    faceTex: makeTex('face'),
+  };
 }

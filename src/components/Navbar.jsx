@@ -111,12 +111,12 @@ const Navbar = React.memo(function Navbar({
             }}
           />
 
-          <div className="flex items-center justify-between gap-1.5 px-2.5 py-2 sm:gap-3 sm:px-5 sm:py-2.5">
+          <div className="flex items-center justify-between gap-1 px-2.5 py-2 sm:gap-3 sm:px-5 sm:py-2.5">
             {/* Brand Logo & Current 3D Room */}
             <button
               type="button"
               onClick={() => handleRoomClick('home')}
-              className="group flex min-w-0 items-center gap-2 text-left focus:outline-none sm:gap-2.5"
+              className="group flex min-w-0 shrink items-center gap-1.5 text-left focus:outline-none sm:gap-2.5"
               aria-label="Walk to Reception Lobby"
             >
               <span
@@ -130,11 +130,11 @@ const Navbar = React.memo(function Navbar({
                 />
               </span>
               <div className="flex min-w-0 flex-col leading-none">
-                <span className="font-display text-[15px] font-extrabold tracking-tight text-[#141112] sm:text-[17px]">
+                <span className="truncate font-display text-[14px] font-extrabold tracking-tight text-[#141112] sm:text-[17px]">
                   Up<span className="text-brand-gradient">Scripts</span>
                   <span className="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-[#F96525]" />
                 </span>
-                <span className="mt-0.5 inline-flex max-w-[100px] items-center gap-1 truncate font-mono text-[9px] font-semibold text-[#C52323]/90 sm:max-w-none sm:text-[9.5px]">
+                <span className="mt-0.5 inline-flex max-w-[92px] items-center gap-1 truncate font-mono text-[9px] font-semibold text-[#C52323]/90 sm:max-w-none sm:text-[9.5px]">
                   <Building2 className="h-2.5 w-2.5 shrink-0 text-[#F96525]" />
                   <span className="truncate">{currentRoom.roomName}</span>
                 </span>
@@ -225,7 +225,7 @@ const Navbar = React.memo(function Navbar({
             </div>
 
             {/* Mobile Audio + Lighting + Quick Contact + Hamburger */}
-            <div className="flex items-center gap-1 md:hidden">
+            <div className="flex shrink-0 items-center gap-1 md:hidden">
               <button
                 type="button"
                 onClick={onToggleSound}
@@ -256,7 +256,7 @@ const Navbar = React.memo(function Navbar({
                   setMobileOpen(false);
                   onOpenContact?.();
                 }}
-                className="btn-3d-brand inline-flex h-8 items-center gap-0.5 rounded-full px-2.5 text-[11px] font-bold text-white"
+                className="btn-3d-brand inline-flex h-8 items-center gap-0.5 rounded-full px-2 text-[10.5px] font-bold text-white"
               >
                 Contact
                 <ArrowUpRight className="h-3 w-3" />

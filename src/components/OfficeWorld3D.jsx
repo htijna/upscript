@@ -3,8 +3,11 @@ import * as THREE from 'three';
 import {
   OFFICE_WALL_FRAMES,
   OFFICE_ROOMS,
+  CORRIDOR_MIN_Z,
+  CORRIDOR_MAX_Z,
   createWallFrameTexture,
   createRoomSignTexture,
+  createEntranceDoorSignTextures,
 } from '../utils/wallFrameArt';
 import {
   createOfficePlantFactory,
@@ -13,7 +16,7 @@ import {
 } from '../utils/officePlants';
 
 const TOUR_WAYPOINTS = [
-  { z: 9.2, yaw: 0, duration: 1.8 },
+  { z: 10.2, yaw: 0, duration: 1.8 },
   { z: 2.2, yaw: 0, duration: 2.6 }, // Glide through opening glass doors
   { z: -1.8, yaw: 0.72, duration: 2.8 }, // Peek Left Lobby Welcome frame
   { z: -1.8, yaw: -0.72, duration: 2.6 }, // Peek Right Lobby Console frame
@@ -193,12 +196,12 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
     scene.fog = new THREE.FogExp2(0xf8f5f3, baseFogDensity);
 
     const camera = new THREE.PerspectiveCamera(
-      isMobile ? (initW / initH < 0.6 ? 78 : 70) : 55,
+      isMobile ? (initW / initH < 0.6 ? 78 : 70) : 60,
       initW / initH,
       0.1,
       isLowEnd ? 78 : isMobile ? 95 : 145
     );
-    camera.position.set(0, 1.92, 9.6);
+    camera.position.set(0, 1.92, 10.6);
 
     // ===== ARCHITECTURAL OFFICE LIGHTING =====
     const hemiLight = new THREE.HemisphereLight(0xffffff, 0xf2e3dc, 1.5);
@@ -710,14 +713,9 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
     const roomSigns = [];
     const addRoomSign = (zPos, roomNum, title, subtitle) => {
       const signGroup = new THREE.Group();
-      const signTex = createRoomSignTexture(
-        roomNum,
-        title,
-        subtitle,
-        maxAniso,
-        isMobile,
-        isLowEnd
-      );
+      const createTex = () =>
+        createRoomSignTexture(roomNum, title, subtitle, maxAniso, isMobile, isLowEnd);
+      const signTex = createTex();
       activeTextures.add(signTex);
       const faceMat = new THREE.MeshBasicMaterial({ map: signTex });
       const board = new THREE.Mesh(signBoardGeo, [
@@ -736,10 +734,23 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
       signGroup.add(rodL, rodR);
       signGroup.position.set(0, 4.02, zPos);
       officeShell.add(signGroup);
-      roomSigns.push({ faceMat, roomNum, title, subtitle });
+      roomSigns.push({
+        refresh: () => {
+          const oldTex = faceMat.map;
+          const freshTex = createTex();
+          activeTextures.add(freshTex);
+          faceMat.map = freshTex;
+          faceMat.needsUpdate = true;
+          if (oldTex) {
+            activeTextures.delete(oldTex);
+            disposeTexture(oldTex);
+          }
+        },
+      });
     };
 
-    addRoomSign(4.2, 'Welcome to UpScripts', 'RECEPTION LOBBY', 'Click Any Wall Frame to Zoom In');
+    // Place Lobby overhead sign clearly inside the doors (z = 1.4) so it isn't hidden by headerBar
+    addRoomSign(1.4, 'Welcome to UpScripts', 'RECEPTION LOBBY', 'Click Any Wall Frame to Zoom In');
     addRoomSign(-11.0, 'Room 02 • Left & Right Walls', 'SERVICES STUDIO', '6 Core IT Engineering Services');
     addRoomSign(-36.0, 'Room 03 • Left & Right Walls', 'PORTFOLIO GALLERY', '6 Verified Client Case Studies');
     addRoomSign(-60.5, 'Room 04 • Left & Right Walls', 'INTERNSHIP LAB', '4 Practical Tracks • 3-Month Online Cohort');
@@ -974,10 +985,65 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
     }
 
     // ===== ROOM-BY-ROOM ARCHITECTURAL FURNISHINGS =====
-    // Entrance Sliding Glass Doors (z = 4.5m; transom sealed up to recessed ceiling plenum)
+    // Entrance Sliding Glass Doors (z = 4.5m; clean white header wall with 3D backlit channel letters)
     const headerBar = new THREE.Mesh(new THREE.BoxGeometry(WALL_X * 2, 1.72, 0.2), whiteWallMat);
     headerBar.position.set(0, 4.56, 4.5);
     scene.add(headerBar);
+
+    const doorSignGeo = new THREE.PlaneGeometry(5.9, 0.98);
+    const { haloTex: initDoorHalo, faceTex: initDoorFace } = createEntranceDoorSignTextures(
+      maxAniso,
+      isMobile,
+      isLowEnd
+    );
+    activeTextures.add(initDoorHalo);
+    activeTextures.add(initDoorFace);
+
+    const doorSignHaloMat = new THREE.MeshBasicMaterial({
+      map: initDoorHalo,
+      transparent: true,
+      depthWrite: false,
+    });
+    const doorSignFaceMat = new THREE.MeshBasicMaterial({
+      map: initDoorFace,
+      transparent: true,
+      depthWrite: false,
+    });
+
+    const doorSignHaloMesh = new THREE.Mesh(doorSignGeo, doorSignHaloMat);
+    doorSignHaloMesh.position.set(0, 4.18, 4.616);
+    doorSignHaloMesh.renderOrder = 1;
+
+    const doorSignFaceMesh = new THREE.Mesh(doorSignGeo, doorSignFaceMat);
+    doorSignFaceMesh.position.set(0, 4.18, 4.644);
+    doorSignFaceMesh.renderOrder = 2;
+
+    scene.add(doorSignHaloMesh, doorSignFaceMesh);
+    roomSigns.push({
+      refresh: () => {
+        const oldHalo = doorSignHaloMat.map;
+        const oldFace = doorSignFaceMat.map;
+        const { haloTex, faceTex } = createEntranceDoorSignTextures(
+          maxAniso,
+          isMobile,
+          isLowEnd
+        );
+        activeTextures.add(haloTex);
+        activeTextures.add(faceTex);
+        doorSignHaloMat.map = haloTex;
+        doorSignFaceMat.map = faceTex;
+        doorSignHaloMat.needsUpdate = true;
+        doorSignFaceMat.needsUpdate = true;
+        if (oldHalo) {
+          activeTextures.delete(oldHalo);
+          disposeTexture(oldHalo);
+        }
+        if (oldFace) {
+          activeTextures.delete(oldFace);
+          disposeTexture(oldFace);
+        }
+      },
+    });
 
     const sideGlassGeo = new THREE.BoxGeometry(3.8, 3.7, 0.08);
     const sideGlassL = new THREE.Mesh(sideGlassGeo, glassMat);
@@ -1247,8 +1313,8 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
     let hoveredFrameId = null;
 
     const keys = { w: false, s: false, a: false, d: false };
-    const MIN_Z = -105.5;
-    const MAX_Z = 10.2;
+    const MIN_Z = CORRIDOR_MIN_Z;
+    const MAX_Z = CORRIDOR_MAX_Z;
     const MAX_YAW = Math.PI * 0.62;
     const clampYaw = (y) => Math.max(-MAX_YAW, Math.min(MAX_YAW, y));
 
@@ -1372,10 +1438,8 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
           Math.abs(totalDx) > Math.abs(totalDy) * 1.4
         ) {
           callbacksRef.current.onStepZoomFrame?.(totalDx < 0 ? 1 : -1);
-          return;
-        }
-
-        if (!pointerDragged) {
+          overCta = false;
+        } else if (!pointerDragged) {
           cancelTourIfActive();
           const rect = domEl.getBoundingClientRect();
           pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -1512,7 +1576,7 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
       if (w === 0 || h === 0) return;
       isMobile = w < 768;
       walkDprCap = isLowEnd ? 1.15 : isMobile ? Math.min(walkDprCap, 1.35) : 2;
-      camera.fov = isMobile ? (w / h < 0.6 ? 78 : 70) : 55;
+      camera.fov = isMobile ? (w / h < 0.6 ? 78 : 70) : 60;
       camera.aspect = w / h;
       camera.far = isLowEnd ? 78 : isMobile ? 95 : 145;
       camera.updateProjectionMatrix();
@@ -1556,7 +1620,7 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
     let tourStepElapsed = 0;
     let wasDoorOpen = false;
     let didSignalReady = false;
-    const lookVec = new THREE.Vector3(0, 1.94, 1.6);
+    const lookVec = new THREE.Vector3(0, 1.94, 2.6);
     const targetLookVec = new THREE.Vector3();
 
     const animate = () => {
@@ -1627,22 +1691,7 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
         }
         if (signRefreshQueue.length > 0 && (!isMobile || hydrationQueue.length === 0)) {
           const s = signRefreshQueue.shift();
-          const oldTex = s.faceMat.map;
-          const freshTex = createRoomSignTexture(
-            s.roomNum,
-            s.title,
-            s.subtitle,
-            maxAniso,
-            isMobile,
-            isLowEnd
-          );
-          activeTextures.add(freshTex);
-          s.faceMat.map = freshTex;
-          s.faceMat.needsUpdate = true;
-          if (oldTex) {
-            activeTextures.delete(oldTex);
-            disposeTexture(oldTex);
-          }
+          s.refresh();
         }
       }
 
@@ -1737,6 +1786,17 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
             Math.min(MAX_Z, targetZRef.current + hudVel * frameScale)
           );
         }
+
+        // Gently recenter camera down the corridor when walking forward/back after side-looking
+        if (
+          (keys.w || keys.s || hudVel !== 0) &&
+          !keys.a &&
+          !keys.d &&
+          activePointerId === null &&
+          Math.abs(targetYawRef.current) > 0.01
+        ) {
+          targetYawRef.current *= Math.exp(-2.6 * dt);
+        }
       }
 
       targetYawRef.current = clampYaw(targetYawRef.current);
@@ -1802,8 +1862,8 @@ const OfficeWorld3D = React.memo(function OfficeWorld3D({
 
       // Automatic Sliding Glass Entrance Doors + subtle swoosh callback
       const distDoor = Math.abs(camera.position.z - 4.5);
-      const openFactor = distDoor < 6.5 ? Math.min(1, (6.5 - distDoor) / 2.6) : 0;
-      const isDoorOpening = openFactor >= 0.22;
+      const openFactor = distDoor < 7.2 ? Math.min(1, (7.2 - distDoor) / 2.2) : 0;
+      const isDoorOpening = distDoor < 5.6;
       if (isDoorOpening && !wasDoorOpen) {
         callbacksRef.current.onDoorOpen?.();
       }

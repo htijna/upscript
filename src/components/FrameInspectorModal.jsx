@@ -189,6 +189,15 @@ export default function FrameInspectorModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
+      aria-label={
+        isIntern
+          ? 'Apply for UpScripts Student Internship'
+          : isContact
+          ? 'Contact UpScripts'
+          : isFooterInfo
+          ? 'About UpScripts'
+          : 'UpScripts Information'
+      }
     >
       <div
         className="relative max-h-[86dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-t-3xl border border-[#E32E2C]/20 bg-white/98 p-5 pb-7 shadow-[0_28px_80px_-20px_rgba(20,17,18,0.45)] backdrop-blur-xl sm:rounded-3xl sm:p-7"

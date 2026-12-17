@@ -4,7 +4,12 @@ import Navbar from './components/Navbar';
 import OfficeTourBar from './components/OfficeTourBar';
 import SplashPreloader from './components/SplashPreloader';
 import AccessibleOfficeContent from './components/AccessibleOfficeContent';
-import { OFFICE_ROOMS, OFFICE_WALL_FRAMES } from './utils/wallFrameArt';
+import {
+  OFFICE_ROOMS,
+  OFFICE_WALL_FRAMES,
+  CORRIDOR_MIN_Z,
+  CORRIDOR_MAX_Z,
+} from './utils/wallFrameArt';
 import { CONTACT_SUBJECTS } from './data/siteData';
 import { soundFx } from './utils/soundFx';
 
@@ -22,11 +27,11 @@ const FrameInspectorModal = lazy(() => import('./components/FrameInspectorModal'
 const OfficeFloorplanModal = lazy(() => import('./components/OfficeFloorplanModal'));
 const QuickReadModal = lazy(() => import('./components/QuickReadModal'));
 
-const MIN_Z = -105.5;
-const MAX_Z = 10.2;
+const MIN_Z = CORRIDOR_MIN_Z;
+const MAX_Z = CORRIDOR_MAX_Z;
 
 export default function App() {
-  const targetZRef = useRef(9.4);
+  const targetZRef = useRef(10.2);
   const targetYawRef = useRef(0);
   const walkVelocityRef = useRef(0);
   const zoomedFrameRef = useRef(null);
@@ -114,6 +119,7 @@ export default function App() {
     (deltaZ) => {
       setTourActive(false);
       handleZoomFrame(null);
+      targetYawRef.current *= 0.35;
       targetZRef.current = Math.max(
         MIN_Z,
         Math.min(MAX_Z, targetZRef.current + deltaZ)
